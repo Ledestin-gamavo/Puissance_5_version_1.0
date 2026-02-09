@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puissance 5 - Alignement de 5 points</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c, #2a3c7c);
+            color: white;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #4fc3f7;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #bbbbbb;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .game-board {
+            position: relative;
+            background-color: #0d47a1;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(15, 30px);
+            grid-template-rows: repeat(15, 30px);
+            gap: 2px;
+        }
+        
+        .cell {
+            width: 30px;
+            height: 30px;
+            background-color: #1565c0;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cell:hover {
+            background-color: #1e88e5;
+        }
+        
+        .cell.player1 {
+            background-color: #ff5252;
+        }
+        
+        .cell.player2 {
+            background-color: #69f0ae;
+        }
+        
+        .cell.winning {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .player {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .player.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 15px rgba(79, 195, 247, 0.5);
+        }
+        
+        .player h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .player1-info h3 {
+            color: #ff5252;
+        }
+        
+        .player2-info h3 {
+            color: #69f0ae;
+        }
+        
+        .player-indicator {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+        
+        .player1-indicator {
+            background-color: #ff5252;
+            box-shadow: 0 0 10px #ff5252;
+        }
+        
+        .player2-indicator {
+            background-color: #69f0ae;
+            box-shadow: 0 0 10px #69f0ae;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+        
+        .restart-btn {
+            background-color: #ff9800;
+        }
+        
+        .restart-btn:hover {
+            background-color: #f57c00;
+            transform: translateY(-3px);
+        }
+        
+        .reset-btn {
+            background-color: #f44336;
+        }
+        
+        .reset-btn:hover {
+            background-color: #d32f2f;
+            transform: translateY(-3px);
+        }
+        
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .win-message {
+            color: #ffeb3b;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+        }
+        
+        .instructions h3 {
+            color: #4fc3f7;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(15, 20px);
+                grid-template-rows: repeat(15, 20px);
+            }
+            
+            .cell {
+                width: 20px;
+                height: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Puissance 5</h1>
+            <p class="subtitle">Alignez 5 points horizontalement, verticalement ou diagonalement pour gagner !</p>
+        </header>
+        
+        <div class="game-container">
+            <div class="game-info">
+                <div class="player player1-info active" id="player1-info">
+                    <div class="player-indicator player1-indicator"></div>
+                    <h3>Joueur 1</h3>
+                    <p>Points rouges</p>
+                </div>
+                
+                <div class="player player2-info" id="player2-info">
+                    <div class="player-indicator player2-indicator"></div>
+                    <h3>Joueur 2</h3>
+                    <p>Points verts</p>
+                </div>
+            </div>
+            
+            <div class="game-board">
+                <div class="grid" id="game-grid">
+                    <!-- Les cellules seront générées par JavaScript -->
+                </div>
+            </div>
+            
+            <div class="message" id="message">
+                Au tour du Joueur 1 (Rouge)
+            </div>
+            
+            <div class="controls">
+                <button class="restart-btn" id="restart-btn">Nouvelle Partie</button>
+                <button class="reset-btn" id="reset-btn">Réinitialiser</button>
+            </div>
+            
+            <div class="instructions">
+                <h3>Comment jouer :</h3>
+                <ul>
+                    <li>Le Joueur 1 (points rouges) et le Joueur 2 (points verts) jouent à tour de rôle.</li>
+                    <li>Cliquez sur une case vide pour placer votre point.</li>
+                    <li>Le but est d'aligner 5 de vos points horizontalement, verticalement ou en diagonale.</li>
+                    <li>Le premier joueur qui réussit à aligner 5 points gagne la partie.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables du jeu
+        const GRID_SIZE = 15;
+        let gameBoard = [];
+        let currentPlayer = 1; // 1 pour Joueur 1, 2 pour Joueur 2
+        let gameActive = true;
+        let moves = 0;
+        
+        // Éléments DOM
+        const gameGrid = document.getElementById('game-grid');
+        const messageElement = document.getElementById('message');
+        const restartBtn = document.getElementById('restart-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const player1Info = document.getElementById('player1-info');
+        const player2Info = document.getElementById('player2-info');
+        
+        // Initialisation du jeu
+        function initGame() {
+            // Réinitialiser le tableau de jeu
+            gameBoard = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(0));
+            currentPlayer = 1;
+            gameActive = true;
+            moves = 0;
+            
+            // Mettre à jour l'interface
+            updatePlayerTurn();
+            clearGrid();
+            createGrid();
+        }
+        
+        // Créer la grille de jeu
+        function createGrid() {
+            gameGrid.innerHTML = '';
+            
+            for (let row = 0; row < GRID_SIZE; row++) {
+                for (let col = 0; col < GRID_SIZE; col++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    cell.addEventListener('click', () => makeMove(row, col));
+                    
+                    gameGrid.appendChild(cell);
+                }
+            }
+        }
+        
+        // Effacer la grille
+        function clearGrid() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                cell.classList.remove('player1', 'player2', 'winning');
+            });
+        }
+        
+        // Effectuer un mouvement
+        function makeMove(row, col) {
+            // Vérifier si le jeu est actif et si la cellule est vide
+            if (!gameActive || gameBoard[row][col] !== 0) {
+                return;
+            }
+            
+            // Placer le pion du joueur actuel
+            gameBoard[row][col] = currentPlayer;
+            moves++;
+            
+            // Mettre à jour l'affichage
+            const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+            cell.classList.add(currentPlayer === 1 ? 'player1' : 'player2');
+            
+            // Vérifier s'il y a un gagnant
+            if (checkWin(row, col)) {
+                gameActive = false;
+                highlightWinningCells(row, col);
+                messageElement.innerHTML = `<span class="win-message">Le Joueur ${currentPlayer} a gagné !</span>`;
+                return;
+            }
+            
+            // Vérifier s'il y a match nul (grille pleine)
+            if (moves === GRID_SIZE * GRID_SIZE) {
+                gameActive = false;
+                messageElement.innerHTML = `<span class="win-message">Match nul ! La grille est pleine.</span>`;
+                return;
+            }
+            
+            // Changer de joueur
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            updatePlayerTurn();
+        }
+        
+        // Vérifier s'il y a un alignement gagnant
+        function checkWin(row, col) {
+            const player = gameBoard[row][col];
+            
+            // Directions: horizontale, verticale, diagonale descendante, diagonale ascendante
+            const directions = [
+                [0, 1],  // horizontale
+                [1, 0],  // verticale
+                [1, 1],  // diagonale descendante
+                [1, -1]  // diagonale ascendante
+            ];
+            
+            for (const [dx, dy] of directions) {
+                let count = 1; // Compter la cellule actuelle
+                
+                // Vérifier dans une direction
+                for (let i = 1; i < 5; i++) {
+                    const newRow = row + i * dx;
+                    const newCol = col + i * dy;
+                    
+                    if (newRow >= 0 && newRow < GRID_SIZE && 
+                        newCol >= 0 && newCol < GRID_SIZE && 
+                        gameBoard[newRow][newCol] === player) {
+                        count++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                // Vérifier dans la direction opposée
+                for (let i = 1; i < 5; i++) {
+                    const newRow = row - i * dx;
+                    const newCol = col - i * dy;
+                    
+                    if (newRow >= 0 && newRow < GRID_SIZE && 
+                        newCol >= 0 && newCol < GRID_SIZE && 
+                        gameBoard[newRow][newCol] === player) {
+                        count++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                // Si 5 points alignés, victoire
+                if (count >= 5) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+        
+        // Mettre en évidence les cellules gagnantes
+        function highlightWinningCells(row, col) {
+            const player = gameBoard[row][col];
+            
+            const directions = [
+                [0, 1],  // horizontale
+                [1, 0],  // verticale
+                [1, 1],  // diagonale descendante
+                [1, -1]  // diagonale ascendante
+            ];
+            
+            for (const [dx, dy] of directions) {
+                let winningCells = [{row, col}];
+                
+                // Vérifier dans une direction
+                for (let i = 1; i < 5; i++) {
+                    const newRow = row + i * dx;
+                    const newCol = col + i * dy;
+                    
+                    if (newRow >= 0 && newRow < GRID_SIZE && 
+                        newCol >= 0 && newCol < GRID_SIZE && 
+                        gameBoard[newRow][newCol] === player) {
+                        winningCells.push({row: newRow, col: newCol});
+                    } else {
+                        break;
+                    }
+                }
+                
+                // Vérifier dans la direction opposée
+                for (let i = 1; i < 5; i++) {
+                    const newRow = row - i * dx;
+                    const newCol = col - i * dy;
+                    
+                    if (newRow >= 0 && newRow < GRID_SIZE && 
+                        newCol >= 0 && newCol < GRID_SIZE && 
+                        gameBoard[newRow][newCol] === player) {
+                        winningCells.push({row: newRow, col: newCol});
+                    } else {
+                        break;
+                    }
+                }
+                
+                // Si 5 points alignés, mettre en évidence
+                if (winningCells.length >= 5) {
+                    // Pour s'assurer qu'on ne prend que 5 cellules consécutives
+                    // Trier les cellules pour les avoir dans l'ordre
+                    winningCells.sort((a, b) => {
+                        if (dx !== 0) return a.row - b.row;
+                        if (dy !== 0) return a.col - b.col;
+                        return 0;
+                    });
+                    
+                    // Mettre en évidence les 5 cellules consécutives qui incluent la cellule cliquée
+                    for (let i = 0; i < winningCells.length - 4; i++) {
+                        const isConsecutive = winningCells
+                            .slice(i, i + 5)
+                            .every((cell, idx) => 
+                                idx === 0 || 
+                                (Math.abs(cell.row - winningCells[i + idx - 1].row) === Math.abs(dx) &&
+                                 Math.abs(cell.col - winningCells[i + idx - 1].col) === Math.abs(dy))
+                            );
+                        
+                        if (isConsecutive) {
+                            for (let j = i; j < i + 5; j++) {
+                                const cell = document.querySelector(
+                                    `.cell[data-row="${winningCells[j].row}"][data-col="${winningCells[j].col}"]`
+                                );
+                                if (cell) {
+                                    cell.classList.add('winning');
+                                }
+                            }
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Mettre à jour l'affichage du tour du joueur
+        function updatePlayerTurn() {
+            if (currentPlayer === 1) {
+                player1Info.classList.add('active');
+                player2Info.classList.remove('active');
+                messageElement.textContent = 'Au tour du Joueur 1 (Rouge)';
+            } else {
+                player1Info.classList.remove('active');
+                player2Info.classList.add('active');
+                messageElement.textContent = 'Au tour du Joueur 2 (Vert)';
+            }
+        }
+        
+        // Événements des boutons
+        restartBtn.addEventListener('click', initGame);
+        resetBtn.addEventListener('click', initGame);
+        
+        // Initialiser le jeu au chargement de la page
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
